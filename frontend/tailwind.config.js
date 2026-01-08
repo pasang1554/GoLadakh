@@ -1,0 +1,31 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,jsx}"
+  ],
+  theme: {
+    extend: {
+      colors: {
+        primary: "#0f766e",   // mountain teal
+        secondary: "#134e4a",
+        accent: "#facc15"
+      },
+      animation: {
+        "fade-in-down": "fadeInDown 0.8s ease-out",
+        "fade-in-up": "fadeInUp 0.5s ease-out forwards",
+      },
+      keyframes: {
+        fadeInDown: {
+          "0%": { opacity: "0", transform: "translateY(-20px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        fadeInUp: {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+      }
+    }
+  },
+  plugins: []
+};
