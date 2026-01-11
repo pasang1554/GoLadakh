@@ -48,13 +48,31 @@ const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email }).select("+password");
+    // 1. Normalize Input
+    const normalizedEmail = email.toLowerCase().trim();
 
-    if (!user || !(await user.matchPassword(password))) {
+    console.log(`[LOGIN ATTEMPT] Email: ${normalizedEmail}`);
+
+    // 2. Find User
+    const user = await User.findOne({ email: normalizedEmail }).select("+password");
+
+    if (!user) {
+      console.log(`[LOGIN FAILED] User not found: ${normalizedEmail}`);
       return res.status(401).json({
-        message: "Invalid email or password"
+        message: "Invalid email or password (User not found)"
       });
     }
+
+    // 3. Check Password
+    const isMatch = await user.matchPassword(password);
+    if (!isMatch) {
+      console.log(`[LOGIN FAILED] Invalid password for: ${normalizedEmail}`);
+      return res.status(401).json({
+        message: "Invalid email or password (Password incorrect)"
+      });
+    }
+
+    console.log(`[LOGIN SUCCESS] User: ${user.name} (${user.role})`);
 
     return res.json({
       _id: user._id,

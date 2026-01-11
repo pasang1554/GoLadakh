@@ -9,6 +9,11 @@ import authRoutes from "./routes/authRoutes.js";
 import businessRoutes from "./routes/businessRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
+import path from "path";
+import { fileURLToPath } from "url";
 
 dotenv.config();
 connectDB();
@@ -25,6 +30,12 @@ app.use("/api/auth", authRoutes);
 app.use("/api/business", businessRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/upload", uploadRoutes);
+app.use("/api/reviews", reviewRoutes);
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use("/backend/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Health Check
 app.get("/", (req, res) => {
