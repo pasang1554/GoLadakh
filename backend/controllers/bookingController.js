@@ -5,18 +5,58 @@ import Booking from "../models/Booking.js";
 // @access  Private (User)
 const createBooking = async (req, res) => {
   try {
-    const { businessId, date } = req.body;
+    console.log("--- CREATE BOOKING REQUEST ---");
+    console.log(req.body);
+    console.log("-------------------------------");
 
-    if (!businessId || !date) {
+    const {
+      businessId,
+      date,
+      fullName,
+      mobile,
+      email,
+      paymentMethod,
+      specialNote,
+      termsAccepted,
+      totalPrice,
+      checkInDate,
+      checkOutDate,
+      guests,
+      pickupLocation,
+      dropLocation,
+      visitTime,
+      rentalDuration,
+      licenseVerified
+    } = req.body;
+
+    // Fix: If checkInDate is provided but date is empty (Homestay), use checkInDate as the main date
+    const finalDate = date || checkInDate;
+
+    if (!businessId || !finalDate || !fullName || !mobile || !paymentMethod) {
       return res.status(400).json({
-        message: "Business ID and date are required"
+        message: "Missing required booking details (Business ID, Date, Name, Mobile, Payment)"
       });
     }
 
     const booking = await Booking.create({
       userId: req.user._id,
       businessId,
-      date
+      date: finalDate,
+      fullName,
+      mobile,
+      email,
+      paymentMethod,
+      specialNote,
+      termsAccepted,
+      totalPrice,
+      checkInDate,
+      checkOutDate,
+      guests,
+      pickupLocation,
+      dropLocation,
+      visitTime,
+      rentalDuration,
+      licenseVerified
     });
 
     res.status(201).json(booking);
@@ -91,9 +131,45 @@ const updateBookingStatus = async (req, res) => {
   }
 };
 
+// @desc    Get ALL bookings (Admin)
+// @route   GET /api/bookings/all
+// @access  Private (Admin)
+const getAllBookings = async (req, res) => {
+  try {
+    const bookings = await Booking.find({})
+      .populate("userId", "name email")
+      .populate("businessId", "title location");
+    res.json(bookings);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Update booking status (Admin)
+// @route   PUT /api/bookings/admin/:id
+// @access  Private (Admin)
+const adminUpdateBooking = async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id);
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    booking.status = req.body.status || booking.status;
+    await booking.save();
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 export {
   createBooking,
   getMyBookings,
   getBusinessBookings,
-  updateBookingStatus
+  updateBookingStatus,
+  getAllBookings,
+  adminUpdateBooking
 };

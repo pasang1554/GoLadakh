@@ -3,7 +3,9 @@ import {
   createBooking,
   getMyBookings,
   getBusinessBookings,
-  updateBookingStatus
+  updateBookingStatus,
+  getAllBookings,
+  adminUpdateBooking
 } from "../controllers/bookingController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
@@ -40,5 +42,11 @@ router.put(
   authorize("business"),
   updateBookingStatus
 );
+
+/**
+ * ADMIN ROUTES
+ */
+router.get("/all", protect, authorize("admin"), getAllBookings);
+router.put("/admin/:id", protect, authorize("admin"), adminUpdateBooking);
 
 export default router;

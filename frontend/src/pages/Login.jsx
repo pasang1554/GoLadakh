@@ -13,7 +13,7 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      await login(email, password);
+      await login(email.trim(), password);
 
       const userInfo = JSON.parse(localStorage.getItem("userInfo"));
 
@@ -25,7 +25,9 @@ const Login = () => {
         navigate("/explore");
       }
     } catch (error) {
-      alert("Login failed");
+      console.error("Login Error:", error);
+      const message = error.response?.data?.message || "Login failed";
+      alert(message);
     }
   };
 
